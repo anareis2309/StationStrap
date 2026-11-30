@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<style>html,body{margin:0;padding:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>StationStrap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one phone-width app column; sticky tab bar at the bottom like a training app. Black + safety yellow (yellow is a fill, never text on white); teal marks running. */
+:root{
+  --bg:#f4f3ee; --surface:#ffffff; --ink:#111111; --muted:#55524a; --line:#d8d5cb;
+  --accent:#ffd400; --accent-ink:#111111; --accent-line:#8a6d00; --run:#1f7a72; --run-soft:#dcefeb;
+  --soft:#fff3b8; --good:#2f7a3a; --warn:#8a6100; --none:#a3341f;
+  --nav:#111111; --nav-ink:#bdbab0;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0c0c0c; --surface:#191919; --ink:#f2f2ee; --muted:#a8a59c; --line:#2f2f2c;
+  --accent:#ffd400; --accent-ink:#111111; --accent-line:#ffd400; --run:#5cc2b6; --run-soft:#1d3532;
+  --soft:#3a3210; --good:#7cc788; --warn:#ffd400; --none:#f08a72;
+  --nav:#000000; --nav-ink:#a8a59c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0c0c0c; --surface:#191919; --ink:#f2f2ee; --muted:#a8a59c; --line:#2f2f2c;
+  --accent:#ffd400; --accent-ink:#111111; --accent-line:#ffd400; --run:#5cc2b6; --run-soft:#1d3532;
+  --soft:#3a3210; --good:#7cc788; --warn:#ffd400; --none:#f08a72;
+  --nav:#000000; --nav-ink:#a8a59c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+.app{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 96px}
+.proto{font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:8px;padding:6px 10px;margin-bottom:14px}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+.brand{font-family:var(--display);font-weight:800;font-size:28px;letter-spacing:.02em;text-transform:uppercase}
+.brand span{background:var(--accent);color:var(--accent-ink);padding:0 5px;margin-left:2px;border-radius:3px}
+.count{font-family:var(--mono);font-size:13px;color:var(--muted);text-align:right}
+.count b{display:block;font-size:22px;color:var(--ink)}
+h2{font-family:var(--display);font-weight:700;font-size:22px;text-transform:uppercase;letter-spacing:.03em;margin:22px 0 8px;text-wrap:balance}
+h3{font-size:15px;margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.phase{display:flex;gap:4px;margin:10px 0 4px}
+.phase div{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.phase div.on{background:var(--accent)}
+.phase-labels{display:flex;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.phase-labels span{flex:1}
+.phase-labels span.on{color:var(--ink);font-weight:600}
+.days{display:flex;flex-direction:column;gap:8px}
+.day{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%}
+.day:hover,.day:focus-visible{border-color:var(--accent-line);box-shadow:inset 4px 0 0 var(--accent);outline:none}
+.day .dname{font-family:var(--display);font-weight:700;font-size:18px;text-transform:uppercase;color:var(--muted)}
+.day .meta{min-width:0}
+.day .meta .t{font-weight:600}
+.day .meta .s{font-size:13px;color:var(--muted)}
+.pill{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.pill.trx{background:var(--accent);color:var(--accent-ink)}
+.pill.run{background:var(--run-soft);color:var(--run)}
+.pill.brick{background:linear-gradient(90deg,var(--accent) 50%,var(--run-soft) 50%);color:var(--accent-ink)}
+.pill.gym{background:var(--line);color:var(--ink)}
+.pill.rest{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.day.rest{cursor:default;opacity:.7}
+.note{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:8px;padding:10px 12px;font-size:13px;margin-top:12px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--muted)}
+.tag.weak{border-color:var(--accent-line);background:var(--soft);color:var(--ink);font-weight:600}
+/* stations */
+.st{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.stations{display:grid;gap:10px}
+.st-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.st-head h3{font-family:var(--display);font-size:19px;text-transform:uppercase;letter-spacing:.02em}
+.cov{font-size:12px;font-weight:600}
+.cov.strong{color:var(--good)} .cov.partial{color:var(--warn)} .cov.low{color:var(--none)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:currentColor}
+.st dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:13px}
+.st dt{color:var(--muted)}
+.st dd{margin:0}
+/* session */
+.sess-head{background:var(--surface);border:1px solid var(--line);border-top:5px solid var(--accent);border-radius:12px;padding:14px}
+.timer{font-family:var(--mono);font-weight:700;font-size:64px;line-height:1;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0 4px}
+.timer.restmode{color:var(--run)}
+.cur{text-align:center}
+.cur .n{font-family:var(--display);font-size:26px;font-weight:700;text-transform:uppercase;text-wrap:balance}
+.cue{font-size:13px;color:var(--muted);text-align:center;max-width:42ch;margin:4px auto 0}
+.controls{display:flex;gap:10px;margin-top:14px}
+button.btn{flex:1;min-height:56px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 16px var(--body);cursor:pointer}
+button.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.btn:focus-visible,.tabs button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--run);outline-offset:2px}
+.blocks{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:6px}
+.blocks li{display:grid;grid-template-columns:22px 1fr auto;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-size:14px}
+.blocks li.done{opacity:.5;text-decoration:line-through}
+.blocks li.now{border-color:var(--accent-line);box-shadow:inset 5px 0 0 var(--accent)}
+.blocks .i{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.blocks .r{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.cant{font-size:13px;margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.rpe{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+input[type=range]{width:100%;accent-color:var(--accent-line)}
+/* setup form */
+form.setup{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label,.field legend{font-weight:600;font-size:14px}
+.field input,.field select{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--ink)}
+fieldset{border:0;padding:0;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;background:var(--surface)}
+.chips input{accent-color:var(--accent-line)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:380px){.row2{grid-template-columns:1fr}}
+.log{font-size:13px;display:flex;flex-direction:column;gap:4px;margin-top:8px}
+/* exercise figures */
+.fig{display:block;width:100%;max-width:300px;height:auto;margin:0 auto;color:var(--ink)}
+.fig .floor{stroke:var(--line);stroke-width:3}
+.fig .body{stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.fig .head{fill:currentColor}
+.fig .strap{stroke:var(--accent-line);stroke-width:3;fill:none}
+.fig .anchor{fill:var(--accent);stroke:currentColor;stroke-width:2}
+.fig .mv{stroke:var(--run);stroke-width:3;fill:none;stroke-linecap:round}
+.fig .mvh{fill:var(--run)}
+.fig text{font:700 10px var(--body);fill:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.fig .lbl-mv{fill:var(--run)}
+.figbox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:12px}
+.tips{margin:8px 0 0;padding-left:20px;font-size:14px;text-align:left}
+.tips li{margin:2px 0}
+.tips li::marker{color:var(--accent-line);font-weight:700}
+.blocks li details{grid-column:2 / 4}
+.blocks summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);padding:4px 0;min-height:32px;display:flex;align-items:center;gap:6px}
+.blocks summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+.blocks details[open] summary::before{transform:rotate(45deg)}
+.blocks summary::-webkit-details-marker{display:none}
+.blocks summary{list-style:none}
+.blocks summary:focus-visible{outline:3px solid var(--run);outline-offset:2px;border-radius:4px}
+.blocks li.done details{text-decoration:none}
+.guide{display:grid;gap:10px}
+.guide .st h3{font-family:var(--display);font-size:19px;text-transform:uppercase;letter-spacing:.02em}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:4px 0 10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:0;border-top:3px solid}
+/* tab bar */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--nav);border-top:3px solid var(--accent);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px);z-index:5}
+nav.tabs .in{display:flex;max-width:560px;width:100%}
+.tabs button{flex:1;min-height:58px;border:0;background:transparent;color:var(--nav-ink);font:600 12px var(--body);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--accent);box-shadow:inset 0 -4px 0 var(--accent)}
+.tabs button:focus-visible{outline-color:var(--accent);outline-offset:-4px}
+@media (prefers-reduced-motion:no-preference){.day,.btn{transition:border-color .15s,transform .1s}.btn:active{transform:scale(.98)}}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div class="proto">Prototype for validation tests. Sample athlete pre-filled. Plans are rule-based, not medical advice. Check with a professional before starting a new program.</div>
+  <header class="top">
+    <div class="brand">Station<span>Strap</span></div>
+    <div class="count" id="countdown"></div>
+  </header>
+
+  <section id="v-plan"></section>
+  <section id="v-session" hidden></section>
+  <section id="v-stations" hidden></section>
+  <section id="v-setup" hidden></section>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Sections"><div class="in">
+  <button role="tab" data-v="plan" aria-selected="true">Week</button>
+  <button role="tab" data-v="session" aria-selected="false">Session</button>
+  <button role="tab" data-v="stations" aria-selected="false">Stations</button>
+  <button role="tab" data-v="setup" aria-selected="false">Setup</button>
+</div></nav>
+
+<script>
+(function(){
+// ---------- Station map: what a TRX can and can't train (the honesty layer) ----------
+const STATIONS = {
+  ski:   {name:"SkiErg 1,000 m", cov:"partial", pct:45, builds:"Lat, tricep and core strength-endurance for the pull-down", needs:"Erg pacing and stroke rhythm. Do a few real SkiErg sessions before race day."},
+  push:  {name:"Sled push 50 m", cov:"partial", pct:40, builds:"Leg drive, body angle, bracing under fatigue", needs:"Heavy load and carpet friction. Nothing replaces a real sled push."},
+  pull:  {name:"Sled pull 50 m", cov:"partial", pct:55, builds:"Rowing strength, grip endurance, hip-drive pattern", needs:"Rope hand-over-hand under load and sled resistance."},
+  bbj:   {name:"Burpee broad jumps 80 m", cov:"strong", pct:80, builds:"Jump power, push-up endurance, getting up off the floor fast", needs:"Jump distance on a real floor. Easy to practise anywhere."},
+  row:   {name:"Row 1,000 m", cov:"partial", pct:40, builds:"Posterior chain and pulling endurance", needs:"Damper setting, stroke rate and pacing on a rower."},
+  carry: {name:"Farmers carry 200 m", cov:"low", pct:20, builds:"Core stiffness and some grip time under tension", needs:"Heavy kettlebells. Grip under real load is the limiter."},
+  lunge: {name:"Sandbag lunges 100 m", cov:"strong", pct:70, builds:"Single-leg strength, knee-tap depth, balance", needs:"A sandbag on your shoulders. Add a loaded backpack at home."},
+  wall:  {name:"Wall balls 100 reps", cov:"partial", pct:55, builds:"Squat depth and leg endurance, overhead drive", needs:"Throwing to a target and catching. Shallow squats get no-repped."}
+};
+const COVLABEL={strong:"Strong carryover",partial:"Partial carryover",low:"Low carryover"};
+
+// ---------- TRX exercise library (setup cues are part of the TRX-native player) ----------
+const EX = {
+  lowrow:   {n:"TRX low row", st:["pull","row"], cue:"Straps mid-length. Walk feet forward until you're at 45°. Pull handles to ribs, squeeze shoulder blades."},
+  squatrow: {n:"TRX squat row", st:["row","pull"], cue:"Straps mid-length. Sit back into a squat, stand and row in one motion. Drive from the hips like a rowing stroke."},
+  yfly:     {n:"TRX Y-fly", st:["ski"], cue:"Straps mid-length, arms long. Lean back and raise arms into a Y. Keep ribs down."},
+  pulldown: {n:"TRX kneeling pull-down", st:["ski"], cue:"Straps fully lengthened. Kneel facing away, arms overhead, pull down to hips like a ski stroke."},
+  isohold:  {n:"TRX row isometric hold", st:["pull","carry"], cue:"Straps mid-length. Hold the top of a row at a steep angle. Crush the handles."},
+  sprinter: {n:"TRX sprinter start", st:["push"], cue:"Straps fully lengthened, face away, handles at shoulders. Lean 45°, drive one knee up, return. Short sharp steps."},
+  mclimb:   {n:"TRX suspended mountain climber", st:["push","bbj"], cue:"Straps at mid-calf. Feet in cradles, high plank. Drive knees fast, hips level."},
+  burpee:   {n:"TRX burpee (one foot in strap)", st:["bbj"], cue:"Straps at mid-calf. One foot in the cradle. Chest to floor, stand, hop. Swap feet each set."},
+  jumpsq:   {n:"TRX jump squat", st:["bbj","wall"], cue:"Straps mid-length, hold handles. Squat below parallel, jump, land soft."},
+  revlunge: {n:"TRX reverse lunge", st:["lunge"], cue:"Straps mid-length. Step back until the back knee taps the floor. Use straps only for balance."},
+  bulgar:   {n:"TRX suspended lunge", st:["lunge"], cue:"Straps at mid-calf. Rear foot in cradle. Lower until the front thigh is parallel."},
+  deepsq:   {n:"TRX deep squat to press", st:["wall"], cue:"Straps mid-length. Squat until hip crease is below the knee, stand and drive arms overhead. That's wall-ball depth."},
+  pike:     {n:"TRX pike", st:["ski","carry"], cue:"Straps at mid-calf. Feet in cradles, lift hips high, keep legs straight."},
+  sideplank:{n:"TRX side plank", st:["carry"], cue:"Straps at mid-calf. Feet stacked in cradles. Hold a straight line, no hip sag."},
+  hamcurl:  {n:"TRX hamstring curl", st:["row","push"], cue:"Straps at mid-calf. Heels in cradles, lift hips, curl heels to glutes."}
+};
+// ---------- Exercise figures: stick-figure poses (viewBox 160×120, floor at y=110) ----------
+// a: strap anchor · s shoulder · e/w elbow/hand · p hip · k/f knee/foot · e2,w2,k2,f2 second limb · to: what the strap holds
+// mv: movement arrow as an SVG path · mvl: arrow label · tips: setup and form cues
+const FIG = {
+  lowrow:{a:[118,10],h:[44,52],s:[52,62],e:[66,56],w:[80,46],p:[78,88],f:[100,110],to:"w",mv:"M26 90 L44 70",mvl:"pull chest up",
+    alt:"Leaning back at about 45 degrees facing the anchor, arms straight, then pulling the chest up to the handles.",
+    tips:["Straps mid-length, face the anchor","Walk feet forward until you're at about 45°","Body plank-straight, pull handles to ribs"]},
+  squatrow:{a:[124,10],h:[64,56],s:[68,66],e:[84,60],w:[100,52],p:[76,94],k:[102,90],f:[96,110],to:"w",mv:"M50 100 L50 62",mvl:"stand + row",
+    alt:"Sitting back into a squat facing the anchor with arms straight, then standing up while rowing the handles to the ribs.",
+    tips:["Straps mid-length, face the anchor","Sit back into a squat, arms long","Stand and row in one motion, driving from the hips"]},
+  yfly:{a:[118,10],h:[44,52],s:[52,62],e:[58,44],w:[62,28],e2:[70,50],w2:[86,40],p:[78,88],f:[100,110],to:"w",mv:"M92 50 Q100 30 80 20",mvl:"arms to Y",
+    alt:"Leaning back facing the anchor, raising straight arms from in front into a Y shape overhead.",
+    tips:["Straps mid-length, face the anchor","Lean back with straight arms","Raise arms into a Y, keep ribs down"]},
+  pulldown:{a:[30,10],h:[108,52],s:[100,60],e:[88,46],w:[74,36],p:[84,86],k:[80,110],f:[58,110],to:"w",mv:"M70 30 Q60 70 88 84",mvl:"pull to hips",
+    alt:"Kneeling facing away from the anchor with arms overhead holding the handles, pulling them down to the hips like a ski stroke.",
+    tips:["Straps fully lengthened","Kneel facing away, arms overhead","Pull down to hips like a ski stroke, crunch abs"]},
+  isohold:{a:[122,10],h:[70,42],s:[74,52],e:[66,64],w:[86,52],p:[86,82],f:[102,110],to:"w",mv:"",mvl:"HOLD",
+    alt:"Standing steep, nearly upright, leaning slightly back facing the anchor, holding the top of a row with handles at the chest.",
+    tips:["Straps mid-length, face the anchor","Feet close: a steep angle, nearly upright","Hold the top of the row and crush the handles"]},
+  sprinter:{a:[22,10],h:[108,46],s:[100,56],e:[92,68],w:[96,56],p:[80,82],f:[64,110],k2:[100,84],f2:[96,102],to:"w",mv:"M112 104 L112 80",mvl:"knee up",
+    alt:"Facing away from the anchor, leaning forward about 45 degrees with handles at the shoulders, driving one knee up.",
+    tips:["Straps fully lengthened, face away","Handles at shoulders, lean about 45°","Drive one knee up fast, short sharp steps"]},
+  mclimb:{a:[132,10],h:[38,80],s:[48,84],w:[48,110],p:[90,86],f:[128,82],k2:[72,96],f2:[100,90],to:"f",mv:"M108 104 L80 104",mvl:"knees in",
+    alt:"High plank on the hands with both feet in the strap cradles, driving one knee toward the chest.",
+    tips:["Straps at mid-calf height","Feet in cradles, high plank on hands","Drive knees fast, hips level"]},
+  burpee:{a:[132,10],h:[38,82],s:[48,86],w:[48,110],p:[88,92],f:[128,84],f2:[120,110],to:"f",mv:"M70 78 L70 40",mvl:"stand + hop",
+    alt:"Plank with one foot in a strap cradle and the other on the floor, then standing up and hopping.",
+    tips:["Straps at mid-calf, one foot in the cradle","Chest to floor, then stand and hop","Swap feet each set"]},
+  jumpsq:{a:[126,10],h:[76,56],s:[78,66],e:[92,66],w:[106,60],p:[72,94],k:[100,92],f:[90,110],to:"w",mv:"M50 100 L50 52",mvl:"jump",
+    alt:"Squatting below parallel facing the anchor while holding the handles, then jumping up.",
+    tips:["Straps mid-length, hold the handles","Squat below parallel","Jump, land soft and go again"]},
+  revlunge:{a:[126,10],h:[78,46],s:[78,56],e:[90,64],w:[104,60],p:[78,84],k:[98,88],f:[96,110],k2:[64,108],f2:[42,108],to:"w",mv:"M54 62 L54 96",mvl:"knee taps",
+    alt:"Facing the anchor holding the handles for balance, stepping one leg back until the back knee taps the floor.",
+    tips:["Straps mid-length, face the anchor","Step back until the back knee taps the floor","Use the straps only for balance"]},
+  bulgar:{a:[30,10],h:[86,42],s:[84,52],e:[72,64],w:[80,76],p:[80,80],k:[104,88],f:[102,110],k2:[60,98],f2:[38,82],to:"f2",mv:"M124 58 L124 90",mvl:"lower",
+    alt:"Facing away from the anchor with the rear foot in a strap cradle, lowering into a lunge on the front leg.",
+    tips:["Straps at mid-calf, face away","Rear foot in the cradle","Lower until the front thigh is parallel"]},
+  deepsq:{a:[126,10],h:[80,62],s:[78,72],e:[92,72],w:[106,64],p:[70,100],k:[98,92],f:[88,110],to:"w",mv:"M48 102 L48 36",mvl:"stand + press",
+    alt:"In a deep squat with the hip crease below the knee, holding the handles, then standing and driving the arms overhead.",
+    tips:["Straps mid-length, face the anchor","Squat until hip crease is below the knee","Stand and drive arms overhead: wall-ball depth"]},
+  pike:{a:[130,10],h:[44,94],s:[54,86],w:[52,110],p:[84,50],f:[124,80],to:"f",mv:"M84 82 L84 60",mvl:"hips up",
+    alt:"Hands on the floor with feet in the strap cradles, lifting the hips high into a pike with straight legs.",
+    tips:["Straps at mid-calf, feet in cradles","Start in a high plank on your hands","Lift hips high, legs straight"]},
+  sideplank:{a:[132,10],h:[36,86],s:[46,92],e:[46,110],w:[62,110],e2:[46,78],w2:[46,64],p:[86,88],f:[128,82],to:"f",mv:"",mvl:"HOLD",
+    alt:"Side plank on one forearm with both feet stacked in the strap cradles, body in a straight line.",
+    tips:["Straps at mid-calf","Feet stacked in the cradles, forearm under shoulder","Hold a straight line, no hip sag"]},
+  hamcurl:{a:[130,10],h:[28,104],s:[40,106],w:[62,110],p:[76,88],k:[100,70],f:[124,82],to:"f",mv:"M126 96 Q112 104 98 98",mvl:"heels in",
+    alt:"Lying on the back with heels in the strap cradles and hips lifted, curling the heels toward the glutes.",
+    tips:["Straps at mid-calf, lie on your back","Heels in the cradles, lift hips","Curl heels to glutes, keep hips up"]}
+};
+function figSVG(k){
+  const g=FIG[k]; if(!g) return "";
+  const L=(a,b)=>a&&b?`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`:"";
+  const limb=(o,m,e)=>m?L(o,m)+L(m,e):L(o,e);
+  const tgt=g[g.to]||g.w;
+  // arrowhead drawn from the path's last two points (no <marker>, so it renders everywhere)
+  let head="";
+  if(g.mv){const m=g.mv.match(/-?\d+(\.\d+)?/g).map(Number),x=m[m.length-2],y=m[m.length-1],px=m[m.length-4],py=m[m.length-3];
+    const ang=Math.atan2(y-py,x-px),s=7,pt=t=>`${(x+s*Math.cos(ang+t)).toFixed(1)},${(y+s*Math.sin(ang+t)).toFixed(1)}`;
+    head=`<polygon class="mvh" points="${x+2*Math.cos(ang)},${y+2*Math.sin(ang)} ${pt(2.6)} ${pt(-2.6)}"/>`;}
+  // movement label sits in the top corner away from the anchor, so it never covers the body
+  const right=g.a[0]<80;
+  const lbl=`<text class="lbl-mv" x="${right?154:6}" y="14" text-anchor="${right?"end":"start"}">${esc(g.mvl)}</text>`;
+  return `<svg class="fig" viewBox="0 0 160 120" role="img" aria-label="${esc(EX[k].n)}: ${esc(g.alt)}">
+    <line class="floor" x1="4" y1="111.5" x2="156" y2="111.5"/>
+    <line class="strap" x1="${g.a[0]}" y1="${g.a[1]}" x2="${tgt[0]}" y2="${tgt[1]}"/>
+    <rect class="anchor" x="${g.a[0]-7}" y="${g.a[1]-6}" width="14" height="7" rx="2"/>
+    <g class="body">${L(g.h,g.s)}${L(g.s,g.p)}${limb(g.s,g.e,g.w)}${g.w2?limb(g.s,g.e2,g.w2):""}${limb(g.p,g.k,g.f)}${g.f2?limb(g.p,g.k2,g.f2):""}</g>
+    <circle class="head" cx="${g.h[0]}" cy="${g.h[1]}" r="7"/>
+    ${g.mv?`<path class="mv" d="${g.mv}"/>`+head:""}${lbl}
+  </svg>`;
+}
+function howTo(k){ if(!FIG[k]) return ""; return `${figSVG(k)}<ol class="tips">${FIG[k].tips.map(t=>`<li>${esc(t)}</li>`).join("")}</ol>`; }
+// which exercises lead for each station
+const STATION_EX = {ski:["pulldown","yfly","pike"],push:["sprinter","mclimb","hamcurl"],pull:["lowrow","isohold","squatrow"],bbj:["burpee","jumpsq","mclimb"],row:["squatrow","hamcurl","lowrow"],carry:["isohold","sideplank","pike"],lunge:["revlunge","bulgar"],wall:["deepsq","jumpsq"]};
+
+// ---------- State ----------
+const DEFAULT = {raceDate:"2027-02-07", level:"finished", target:"1:25", days:5, gym:1, weak:["wall","pull","lunge"]};
+let S = load("ss-profile", DEFAULT);
+let LOG = load("ss-log", []);
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):structuredClone(d)}catch(e){return structuredClone(d)}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+// ---------- Plan generator (deterministic rules; the baseline any future AI must beat) ----------
+function weeksToRace(){
+  const today=new Date(); today.setHours(0,0,0,0);
+  const race=new Date(S.raceDate+"T00:00:00");
+  return Math.max(0,Math.ceil((race-today)/(7*864e5)));
+}
+function phaseOf(w){ if(w>12) return 0; if(w>5) return 1; if(w>=2) return 2; return 3; }
+const PHASES=["Base","Build","Peak","Taper"];
+const PHASE_NOTE=[
+  "Base: build aerobic running and clean TRX technique. Keep most runs easy.",
+  "Build: add race-pace running and compromised-running bricks. Weak stations get extra sets.",
+  "Peak: race-specific bricks at goal pace. Do at least one session on real stations.",
+  "Taper: cut volume about 40%, keep intensity. Sleep and fuel matter more than another session."
+];
+function volume(){ // sets per block
+  const ph=phaseOf(weeksToRace());
+  let base = S.level==="first" ? 2 : 3;
+  if(ph===1) base+=1; if(ph===3) base=Math.max(2,base-1);
+  return base;
+}
+function strengthSession(label, stations){
+  const sets=volume(), ph=phaseOf(weeksToRace());
+  const work = ph>=2 ? 40 : 35, rest = ph>=2 ? 20 : 25;
+  const blocks=[{t:"warm",n:"Warm-up: easy jog or march + TRX squats",secs:300,cue:"Raise your heart rate gradually. 10 slow TRX squats, 10 low rows."}];
+  stations.forEach(st=>{
+    const exs=STATION_EX[st].slice(0, S.weak.includes(st)?3:2);
+    exs.forEach(k=>{ blocks.push({t:"work",ex:k,n:EX[k].n,st,secs:work,rest,sets:S.weak.includes(st)?sets+1:sets,cue:EX[k].cue}); });
+  });
+  return {kind:"trx",title:label,stations,blocks,min:Math.round(blocks.reduce((a,b)=>a+(b.secs+(b.rest||0))*(b.sets||1),0)/60)};
+}
+function brickSession(){
+  const ph=phaseOf(weeksToRace());
+  const rounds = ph===0?3:ph===3?2:4;
+  const weakFirst=[...S.weak, "bbj","wall","lunge","pull"].filter((v,i,a)=>a.indexOf(v)===i).slice(0,rounds);
+  const blocks=[{t:"warm",n:"Warm-up: 10 min easy run",secs:600,cue:"Conversational pace. Finish with 3 strides."}];
+  weakFirst.forEach((st,i)=>{
+    blocks.push({t:"run",n:`Run 1 km at goal race pace (round ${i+1})`,secs:null,cue:"Hold race pace, not faster. Going out too fast is the classic amateur mistake."});
+    const k=STATION_EX[st][0];
+    blocks.push({t:"work",ex:k,n:EX[k].n+" × 2 min",st,secs:120,rest:0,sets:1,cue:EX[k].cue+" Go straight back out on the run, like the Roxzone."});
+  });
+  return {kind:"brick",title:"Compromised-running brick",stations:weakFirst,blocks,min:10+rounds*8};
+}
+function runSession(type){
+  const ph=phaseOf(weeksToRace());
+  if(type==="easy") return {kind:"run",title:"Easy run",blocks:[{t:"run",n:ph===3?"30 min easy":"40–50 min easy",secs:null,cue:"You should be able to talk in full sentences."}],min:ph===3?30:45,stations:[]};
+  const reps = ph===0?4:ph===3?3:6;
+  return {kind:"run",title:"Race-pace intervals",blocks:[{t:"warm",n:"10 min easy + 3 strides",secs:600,cue:"Easy jog, then three 20-second strides."},{t:"run",n:`${reps} × 1 km at goal pace, 90 s jog between`,secs:null,cue:"Even splits. Your goal pace is set from your target time in Setup."},{t:"warm",n:"10 min cool-down",secs:600,cue:"Easy jog or walk."}],min:20+reps*7,stations:[]};
+}
+function gymSession(){
+  return {kind:"gym",title:"Gym day: real stations",stations:["push","ski","row","carry"],blocks:[{t:"work",n:"Sled push and pull technique, 4 × 25 m each",secs:null,cue:"Practise the gear a TRX can't: short steps on the push, hip drive on the pull."},{t:"work",n:"SkiErg and rower, 2 × 500 m each at race pace",secs:null,cue:"Learn your race split per 500 m."},{t:"work",n:"Farmers carry, 4 × 50 m at race weight",secs:null,cue:"Grip is the limiter here."}],min:50};
+}
+function buildWeek(){
+  const d=S.days, g=Math.min(S.gym, d>=4?1:0) + (S.gym>=2&&d>=5?1:0);
+  const slots=[];
+  slots.push(strengthSession("Station strength A: pull and hinge",["pull","ski","row","carry"].sort((a,b)=>S.weak.includes(b)-S.weak.includes(a)).slice(0,3)));
+  slots.push(runSession("intervals"));
+  if(d>=3) slots.push(phaseOf(weeksToRace())===0 && d<4 ? runSession("easy") : brickSession());
+  if(d>=4) slots.push(g>=1?gymSession():strengthSession("Station strength B: legs and push",["wall","lunge","push","bbj"].sort((a,b)=>S.weak.includes(b)-S.weak.includes(a)).slice(0,3)));
+  if(d>=5) slots.push(runSession("easy"));
+  if(d>=6) slots.push(strengthSession("Station strength B: legs and push",["wall","lunge","push","bbj"].sort((a,b)=>S.weak.includes(b)-S.weak.includes(a)).slice(0,3)));
+  // spread across Mon..Sun
+  const pattern={3:[0,2,5],4:[0,1,3,5],5:[0,1,3,4,6],6:[0,1,2,3,5,6]}[d]||[0,2,5];
+  const days=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(n=>({n,s:null}));
+  pattern.forEach((di,i)=>{ if(slots[i]) days[di].s=slots[i]; });
+  return days;
+}
+let WEEK=buildWeek();
+let current=WEEK.find(d=>d.s&&d.s.kind==="trx").s;
+
+// ---------- Views ----------
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function pillFor(k){return {trx:'<span class="pill trx">TRX</span>',run:'<span class="pill run">Run</span>',brick:'<span class="pill brick">Brick</span>',gym:'<span class="pill gym">Gym</span>'}[k]}
+function goalPace(){
+  const [h,m]=(S.target||"1:30").split(":").map(Number); const total=(h*60+(m||0));
+  // assumption: running ≈ 50% of total time for amateurs; shown as an estimate
+  const per=total*0.5/8; const mm=Math.floor(per), ss=Math.round((per-mm)*60);
+  return `${mm}:${String(ss).padStart(2,"0")}/km`;
+}
+function renderCountdown(){
+  const w=weeksToRace(); $("countdown").innerHTML=`<b>${w} wk</b>to race`;
+}
+function renderPlan(){
+  const w=weeksToRace(), ph=phaseOf(w);
+  const weakTags=S.weak.map(k=>`<span class="tag weak">${esc(STATIONS[k].name)}</span>`).join("");
+  $("v-plan").innerHTML=`
+    <h2>This week · ${PHASES[ph]} phase</h2>
+    <div class="phase" aria-hidden="true">${PHASES.map((p,i)=>`<div class="${i<=ph?"on":""}"></div>`).join("")}</div>
+    <div class="phase-labels">${PHASES.map((p,i)=>`<span class="${i===ph?"on":""}">${p}</span>`).join("")}</div>
+    <p class="small muted">${PHASE_NOTE[ph]}</p>
+    <div class="days">${WEEK.map((d,i)=> d.s ? `
+      <button class="day" data-i="${i}" aria-label="Open ${esc(d.s.title)} on ${d.n}">
+        <span class="dname">${d.n}</span>
+        <span class="meta"><span class="t">${esc(d.s.title)}</span><br><span class="s">about ${d.s.min} min${d.s.stations&&d.s.stations.length?" · "+d.s.stations.map(k=>STATIONS[k].name.split(" ")[0]).join(", "):""}</span></span>
+        ${pillFor(d.s.kind)}
+      </button>` : `<div class="day rest"><span class="dname">${d.n}</span><span class="meta"><span class="t">Rest</span><br><span class="s">Walk, mobility, sleep</span></span><span class="pill rest">Off</span></div>`).join("")}
+    </div>
+    <h2>Focus stations</h2>
+    <div class="tags">${weakTags||'<span class="muted small">None picked. Add them in Setup.</span>'}</div>
+    <div class="note"><b>What this week can't cover:</b> a TRX can't train sled load, erg pacing or wall-ball throws. ${S.gym>0?"Your gym day covers those.":"Try to get on real stations at least once every 2 weeks from the Build phase."} Running pace estimate: <b>${goalPace()}</b> (assumes running is about half your target time).</div>
+    ${LOG.length?`<h2>Self-test log</h2><div class="log">${LOG.slice(-7).reverse().map(l=>`<div>${esc(l.date)} · ${esc(l.title)} · RPE ${l.rpe}${l.splits?" · splits "+esc(l.splits):""}${l.notes?" · "+esc(l.notes):""}</div>`).join("")}</div><div class="controls"><button class="btn" id="copyLog">Copy log to share</button></div>`:""}
+  `;
+  const cl=$("copyLog"); if(cl) cl.onclick=()=>{const txt=LOG.map(l=>[l.date,l.title,"RPE "+l.rpe,l.splits,l.notes].filter(Boolean).join(" | ")).join("\n"); navigator.clipboard.writeText(txt).then(()=>{cl.textContent="Copied";},()=>{cl.textContent="Copy failed: select the log above";});};
+  $("v-plan").querySelectorAll("button.day").forEach(b=>b.onclick=()=>{current=WEEK[+b.dataset.i].s; resetPlayer(); show("session");});
+}
+// ---------- Session player ----------
+let P={i:0,remaining:0,running:false,resting:false,set:1,timer:null};
+function resetPlayer(){clearInterval(P.timer);P={i:0,remaining:current.blocks[0].secs||0,running:false,resting:false,set:1,timer:null};}
+function fmt(s){if(s==null)return "—";const m=Math.floor(s/60),x=s%60;return `${m}:${String(x).padStart(2,"0")}`}
+function beep(){try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+.15);}catch(e){} try{navigator.vibrate&&navigator.vibrate(150)}catch(e){}}
+function tick(){
+  if(P.remaining>0){P.remaining--; renderSession(); return;}
+  const b=current.blocks[P.i];
+  beep();
+  if(!P.resting && b.rest && P.set<(b.sets||1)){P.resting=true;P.remaining=b.rest;}
+  else if(P.resting){P.resting=false;P.set++;P.remaining=b.secs;}
+  else next();
+  renderSession();
+}
+function next(){
+  const b=current.blocks[P.i];
+  if(b && P.set<(b.sets||1) && !P.resting && b.secs==null){P.set++; renderSession(); return;}
+  P.i++; P.set=1; P.resting=false;
+  if(P.i>=current.blocks.length){clearInterval(P.timer);P.running=false;}
+  else P.remaining=current.blocks[P.i].secs||0;
+}
+function renderSession(){
+  const done=P.i>=current.blocks.length;
+  const b=current.blocks[Math.min(P.i,current.blocks.length-1)];
+  const stNames=(current.stations||[]).map(k=>STATIONS[k]);
+  const timed=b.secs!=null;
+  $("v-session").innerHTML=`
+    <h2>${esc(current.title)}</h2>
+    <div class="sess-head">
+      ${done?`<div class="cur"><div class="n">Session done</div><p class="muted small">Log how hard it felt so next week's plan stays realistic.</p></div>`:`
+      <div class="cur">
+        <div class="muted small">${P.resting?"Rest":(b.sets>1?`Set ${P.set} of ${b.sets}`:"")} ${b.st?"· builds "+esc(STATIONS[b.st].name):""}</div>
+        <div class="n">${P.resting?"Shake it out":esc(b.n)}</div>
+      </div>
+      <div class="timer ${P.resting?"restmode":""}" role="timer" aria-live="off">${timed||P.resting?fmt(P.remaining):"GO"}</div>
+      <p class="cue">${P.resting?"Next: "+esc(b.n):esc(b.cue)}</p>
+      ${b.ex&&FIG[b.ex]?`<div class="figbox">${howTo(b.ex)}</div>`:""}
+      <div class="controls">
+        ${timed||P.resting?`<button class="btn primary" id="startBtn">${P.running?"Pause":"Start"}</button>`:`<button class="btn primary" id="doneBtn">${b.sets>1&&P.set<b.sets?"Set done":"Done"}</button>`}
+        <button class="btn" id="skipBtn">Skip</button>
+      </div>`}
+    </div>
+    ${done?`<div class="rpe"><label for="rpe"><b>How hard was it? RPE <span id="rpeVal">7</span>/10</b></label><input type="range" id="rpe" min="1" max="10" value="7"><div class="field" style="margin-top:10px"><label for="splits">Brick run splits or round times (optional)</label><input id="splits" placeholder="e.g. 5:20, 5:31, 5:44, 5:50"></div><div class="field" style="margin-top:10px"><label for="notes">What broke or felt off? (optional)</label><input id="notes" placeholder="e.g. strap length cue unclear on pull-down"></div><div class="controls"><button class="btn primary" id="logBtn">Save to log</button></div></div>`:""}
+    <ol class="blocks">${current.blocks.map((x,i)=>`<li class="${i<P.i?"done":i===P.i?"now":""}"><span class="i">${i+1}</span><span>${esc(x.n)}${x.sets>1?` · ${x.sets} sets`:""}</span><span class="r">${x.secs?fmt(x.secs):x.t==="run"?"run":""}${x.rest?` / ${x.rest}s`:""}</span>${x.ex&&FIG[x.ex]?`<details><summary>How to do it</summary>${howTo(x.ex)}</details>`:""}</li>`).join("")}</ol>
+    ${stNames.length?`<div class="cant"><b>What a TRX can't train here:</b> ${stNames.map(s=>esc(s.name.split(" ")[0])+": "+esc(s.needs)).join(" ")}</div>`:""}
+  `;
+  const sb=$("startBtn"); if(sb) sb.onclick=()=>{ if(P.running){clearInterval(P.timer);P.running=false;} else {P.running=true;P.timer=setInterval(tick,1000);} renderSession(); };
+  const db=$("doneBtn"); if(db) db.onclick=()=>{next();renderSession();};
+  const kb=$("skipBtn"); if(kb) kb.onclick=()=>{clearInterval(P.timer);P.running=false;P.resting=false;P.set=99;P.i++;P.set=1;if(P.i<current.blocks.length)P.remaining=current.blocks[P.i].secs||0;renderSession();};
+  const r=$("rpe"); if(r) r.oninput=()=>$("rpeVal").textContent=r.value;
+  const lb=$("logBtn"); if(lb) lb.onclick=()=>{LOG.push({date:new Date().toISOString().slice(0,10),title:current.title,rpe:+r.value,splits:$("splits").value.trim(),notes:$("notes").value.trim()});save("ss-log",LOG);lb.textContent="Saved";lb.disabled=true;renderPlan();};
+}
+function renderStations(){
+  $("v-stations").innerHTML=`
+    <h2>Station map</h2>
+    <p class="small muted">How much each race station can be trained with a TRX, rated Strong, Partial or Low. Bars show rough team estimates for testing, not measured data.</p>
+    <div class="stations">${Object.entries(STATIONS).map(([k,s])=>`
+      <div class="st">
+        <div class="st-head"><h3>${esc(s.name)}</h3><span class="cov ${s.cov}">${COVLABEL[s.cov]}</span></div>
+        <div class="bar cov ${s.cov}" role="img" aria-label="${COVLABEL[s.cov]} (team estimate)"><i style="width:${s.pct}%"></i></div>
+        <dl><dt>TRX builds</dt><dd>${esc(s.builds)}</dd><dt>Still needs</dt><dd>${esc(s.needs)}</dd><dt>Lead moves</dt><dd>${STATION_EX[k].map(e=>esc(EX[e].n)).join(", ")}</dd></dl>
+      </div>`).join("")}
+      <div class="st"><div class="st-head"><h3>8 × 1 km running</h3><span class="cov low">Not a TRX job</span></div><dl><dt>Plan</dt><dd>Intervals, easy runs and bricks are scheduled every week. Running is the biggest share of race time.</dd></dl></div>
+    </div>
+    <h2 id="guide">Exercise guide</h2>
+    <p class="small muted">Every TRX move in your plan. Yellow line: the strap. Teal arrow: the movement.</p>
+    <div class="guide">${Object.keys(EX).map(k=>`
+      <div class="st"><h3>${esc(EX[k].n)}</h3>${howTo(k)}<p class="small muted" style="margin:4px 0 0">Builds: ${EX[k].st.map(s=>esc(STATIONS[s].name)).join(", ")}</p></div>`).join("")}
+    </div>`;
+}
+function renderSetup(){
+  $("v-setup").innerHTML=`
+    <h2>Your race</h2>
+    <form class="setup" id="setupForm">
+      <div class="row2">
+        <div class="field"><label for="raceDate">Race date</label><input type="date" id="raceDate" value="${S.raceDate}" required></div>
+        <div class="field"><label for="target">Target time (h:mm)</label><input id="target" value="${esc(S.target)}" pattern="\\d:\\d{2}" inputmode="numeric"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label for="level">Experience</label><select id="level"><option value="first" ${S.level==="first"?"selected":""}>First race</option><option value="finished" ${S.level==="finished"?"selected":""}>Finished 1–3 races</option></select></div>
+        <div class="field"><label for="days">Training days a week</label><select id="days">${[3,4,5,6].map(n=>`<option ${S.days==n?"selected":""}>${n}</option>`).join("")}</select></div>
+      </div>
+      <div class="field"><label for="gym">Days a week with Hyrox gear (sled, erg)</label><select id="gym">${[0,1,2].map(n=>`<option ${S.gym==n?"selected":""}>${n}</option>`).join("")}</select></div>
+      <fieldset class="field"><legend>Weakest stations (from your last race)</legend>
+        <div class="chips">${Object.entries(STATIONS).map(([k,s])=>`<label><input type="checkbox" id="w-${k}" value="${k}" ${S.weak.includes(k)?"checked":""}>${esc(s.name)}</label>`).join("")}</div>
+      </fieldset>
+      <button class="btn primary" type="submit">Build my week</button>
+    </form>`;
+  $("setupForm").onsubmit=e=>{
+    e.preventDefault();
+    S={raceDate:$("raceDate").value,target:$("target").value||"1:30",level:$("level").value,days:+$("days").value,gym:+$("gym").value,weak:[...document.querySelectorAll('.chips input:checked')].map(i=>i.value)};
+    save("ss-profile",S); WEEK=buildWeek(); current=(WEEK.find(d=>d.s&&d.s.kind==="trx")||WEEK.find(d=>d.s)).s; resetPlayer(); renderAll(); show("plan");
+  };
+}
+function show(v){
+  ["plan","session","stations","setup"].forEach(x=>{$("v-"+x).hidden=x!==v;});
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));
+  if(v==="session") renderSession();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+function renderAll(){renderCountdown();renderPlan();renderStations();renderSetup();renderSession();}
+resetPlayer(); renderAll();
+})();
+</script>
+
+</body>
+</html>
